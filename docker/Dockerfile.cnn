@@ -1,0 +1,5 @@
+FROM python:3.12-slim
+RUN pip install --no-cache-dir torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir pytest==8.4.2 numpy==2.2.6 scikit-learn==1.6.1 pillow==11.2.1 tqdm==4.67.1
+ENV OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+WORKDIR /workspace
+ENTRYPOINT ["python", "-m", "pytest"]

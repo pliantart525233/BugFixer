@@ -1,0 +1,4 @@
+# Docker builds only need the test launchers and Dockerfiles.
+**
+!docker/
+!docker/**

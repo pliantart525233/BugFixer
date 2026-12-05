@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta name="csrf-token" content="__CSRF_TOKEN__"/>
+  <title>
+   BugFixer
+  </title>
+  <link href="/assets/style.css" rel="stylesheet"/>
+  <script defer="" src="/assets/app.js">
+  </script>
+ </head>
+ <body>
+  <header class="top">
+   <div class="brand">
+    BugFixer
+   </div>
+   <div class="local">
+    Local application
+   </div>
+  </header>
+  <main>
+   <section class="intro">
+    <div>
+     <h1>
+      Software debugging
+     </h1>
+     <p>
+      Select a project, investigate the bug and review the proposed repair.
+     </p>
+    </div>
+    <button class="secondary" id="healthButton">
+     Check connections
+    </button>
+   </section>
+   <div aria-live="polite" class="health" id="health">
+    Checking Ollama and Docker…
+   </div>
+   <div class="layout">
+    <aside>
+     <section class="panel">
+      <h2>
+       Investigation settings
+      </h2>
+      <p class="muted">
+       Start with an example or enter an authorized local repository path.
+      </p>
+      <label for="example">
+       Example project
+      </label>
+      <select id="example">
+       <option value="">
+        Custom repository
+       </option>
+      </select>
+      <form id="launch">
+       <label for="repo">
+        Repository folder
+       </label>
+       <input id="repo" placeholder="C:\Projects\MyApp" required=""/>
+       <label for="bug">
+        Bug description
+       </label>
+       <textarea id="bug" placeholder="What happened? What did you expect?" required="" rows="4"></textarea>
+       <details>
+        <summary>
+         Execution settings (optional)
+        </summary>
+        <div class="pair">
+         <div>
+          <label for="language">
+           Language
+          </label>
+          <select id="language">
+           <option value="auto">
+            Automatic detection
+           </option>
+           <option value="adaptive">
+            Framework-free / static fallback
+           </option>
+           <option value="python">
+            Python / pytest (explicit)
+           </option>
+           <option value="java">
+            Java / JUnit 5
+           </option>
+           <option value="custom">
+            Custom / any language
+           </option>
+          </select>
+         </div>
+         <div>
+          <label for="context">
+           Context tokens
+          </label>
+          <select id="context">
+           <option value="8192">
+            8,192 (verified)
+           </option>
+           <option value="4096">
+            4,096
+           </option>
+           <option value="16384">
+            16,384
+           </option>
+           <option value="32768">
+            32,768
+           </option>
+          </select>
+         </div>
+        </div>
+       </details>
+       <label for="provider">
+        AI provider
+       </label>
+       <select autocomplete="off" id="provider">
+        <option value="ollama">
+         Local Ollama
+        </option>
+        <option value="chatgpt">
+         ChatGPT plan (cloud)
+        </option>
+       </select>
+       <div hidden="" id="chatgptPanel">
+        <p class="muted tiny" id="chatgptStatus" role="status">
+         Not connected
+        </p>
+        <button class="secondary" data-oai-siwc-button="" id="connectChatGPT" type="button">
+         Continue with ChatGPT
+        </button>
+        <button class="secondary" hidden="" id="disconnectChatGPT" type="button">
+         Disconnect
+        </button>
+        <label for="cloudModel">
+         Available ChatGPT model
+        </label>
+        <select disabled="" id="cloudModel">
+        </select>
+        <div class="actions">
+         <button class="secondary small" id="refreshCloudModels" type="button">
+          Refresh models
+         </button>
+         <button class="secondary small" disabled="" id="testCloud" type="button">
+          Test ChatGPT connection
+         </button>
+        </div>
+        <p class="message" id="cloudTestResult" role="status">
+        </p>
+        <label class="check">
+         <input id="cloudConsent" type="checkbox"/>
+         I authorize sending repository excerpts, prompts and test output to OpenAI for this run.
+        </label>
+        <p class="muted tiny">
+         Plan limits apply. No private reasoning trace is available.
+         <a href="https://chatgpt.com/#settings/Usage" rel="noopener noreferrer" target="_blank">
+          Manage usage
+         </a>
+         .
+        </p>
+       </div>
+       <label for="model" id="localModelLabel">
+        Ollama model
+       </label>
+       <input id="model" list="models" required="" value="qwen3.5:4b-q4_K_M"/>
+       <datalist id="models">
+       </datalist>
+       <details>
+        <summary>
+         Test and execution overrides (optional)
+        </summary>
+        <label for="test">
+         Specific pytest test (optional)
+        </label>
+        <input id="test" placeholder="Automatic discovery if blank"/>
+        <p class="muted tiny" id="languageNote">
+         Tests execute in Docker.
+        </p>
+        <button class="secondary small" id="detect" type="button">
+         Detect project
+        </button>
+        <pre class="tiny muted" id="detected"></pre>
+        <div hidden="" id="profilePanel">
+         <label for="profile">
+          Approved execution profile (JSON)
+         </label>
+         <textarea id="profile" placeholder='{"image":"my-local-image:local","test_command":["test-runner"],"editable_files":["src/main.ext"],"success_marker":"ALL TESTS PASSED"}' rows="8"></textarea>
+         <p class="muted tiny">
+          Only use trusted local images and commands. Dependencies must already be available. Explicitly list production files; no tests or build configuration edits.
+         </p>
+        </div>
+       </details>
+       <label for="maxAttempts">
+        Maximum repair attempts
+       </label>
+       <input id="maxAttempts" max="20" min="1" required="" type="number" value="3"/>
+       <details>
+        <summary>
+         Advanced investigation settings
+        </summary>
+        <div class="pair">
+         <div>
+          <label for="diagnosisActions">
+           Diagnosis actions
+          </label>
+          <input id="diagnosisActions" max="40" min="1" required="" type="number" value="12"/>
+         </div>
+         <div>
+          <label for="repairActions">
+           Repair actions
+          </label>
+          <input id="repairActions" max="40" min="1" required="" type="number" value="8"/>
+         </div>
+        </div>
+        <label for="maxMinutes">
+         Time budget (minutes)
+        </label>
+        <input id="maxMinutes" max="120" min="1" required="" type="number" value="30"/>
+        <label class="check">
+         <input checked="" id="retainPartial" type="checkbox"/>
+         Retain partially successful repairs
+        </label>
+        <label class="check">
+         <input checked="" id="rediagnose" type="checkbox"/>
+         Re-diagnose after unsuccessful repairs
+        </label>
+        <label class="check">
+         <input checked="" id="failureCoverage" type="checkbox"/>
+         Investigate all recognized failing tests
+        </label>
+       </details>
+       <label class="check">
+        <input checked="" id="thinking" type="checkbox"/>
+        Record model-provided thinking, when available
+       </label>
+       <button class="primary" id="start" type="submit">
+        Start investigation
+       </button>
+       <p class="message" id="formMessage" role="status">
+       </p>
+      </form>
+     </section>
+     <section class="panel history">
+      <div class="sectionhead">
+       <h2>
+        Run history
+       </h2>
+       <button class="small secondary" id="refreshHistory">
+        Refresh
+       </button>
+      </div>
+      <div id="historyList">
+       <p class="muted">
+        Loading…
+       </p>
+      </div>
+      <p class="tiny muted" id="root">
+      </p>
+     </section>
+    </aside>
+    <section class="maincol">
+     <section class="panel workflow">
+      <div class="sectionhead">
+       <h2>
+        Investigation status
+       </h2>
+       <span class="status" id="jobStatus">
+        Idle
+       </span>
+      </div>
+      <div class="agents">
+       <div>
+        <b>
+         1
+        </b>
+        Manager
+       </div>
+       <div>
+        <b>
+         2
+        </b>
+        Reproduction
+       </div>
+       <div>
+        <b>
+         3
+        </b>
+        Diagnosis
+       </div>
+       <div>
+        <b>
+         4
+        </b>
+        Repair
+       </div>
+      </div>
+      <p class="muted" id="runDescription">
+       Select a project to start. Agent evidence will appear here automatically.
+      </p>
+      <p class="message" id="jobError" role="status">
+      </p>
+     </section>
+     <section class="panel review" hidden="" id="reviewPanel">
+      <div class="sectionhead">
+       <h2>
+        Developer review
+       </h2>
+       <span class="status" id="reviewStatus">
+       </span>
+      </div>
+      <p class="message" id="independentResult">
+      </p>
+      <p id="reviewHelp">
+       Review the exact changes below. Acceptance applies a verified patch to the original source files and saves a backup.
+      </p>
+      <section hidden="" id="patchPreview">
+       <h3 id="patchLabel">
+        Proposed patch
+       </h3>
+       <pre class="patchdiff" id="patchDiff"></pre>
+      </section>
+      <div class="actions" id="reviewButtons">
+       <button class="primary" data-decision="a">
+        Accept &amp; apply
+       </button>
+       <button class="secondary" data-decision="r">
+        Reject
+       </button>
+       <button class="secondary" data-decision="d">
+        Defer
+       </button>
+      </div>
+      <div class="actions" id="downloads">
+      </div>
+      <p class="message" id="reviewMessage" role="status">
+      </p>
+     </section>
+     <section class="panel inspector">
+      <div class="sectionhead">
+       <h2>
+        Agent Inspector
+       </h2>
+       <a hidden="" id="openInspector" rel="noopener" target="_blank">
+        Open full report ↗
+       </a>
+      </div>
+      <div class="empty" id="empty">
+       <h3>
+        No investigation selected
+       </h3>
+       <p>
+        Live timeline, prompts, model-provided reasoning, tool results, tests and code diffs appear here.
+       </p>
+      </div>
+      <iframe hidden="" id="inspectorFrame" sandbox="allow-scripts" title="Agent Inspector">
+      </iframe>
+     </section>
+    </section>
+   </div>
+   <footer>
+    Locally hosted application · Cloud inference only with consent · Reports and run bundles may contain private source code or secrets. Inspect before sharing. Do not close the server while an investigation is running.
+   </footer>
+  </main>
+ </body>
+</html>

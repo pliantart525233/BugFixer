@@ -1,0 +1,20 @@
+[
+  {
+    "id": "CNN",
+    "name": "Melanoma CNN \u2014 complete project (10 checks)",
+    "repo": "examples/benchmark/CNN",
+    "bug": "The CNN pipeline produces unreliable labels, loss values, validation metrics and training behavior. Investigate all failing tests and repair the underlying defects without changing tests.",
+    "language": "python",
+    "difficulty": "very hard",
+    "test_count": 10
+  },
+  {
+    "id": "SCH",
+    "name": "University Course Scheduler \u2014 complete project (10 checks)",
+    "repo": "examples/benchmark/SCH",
+    "bug": "Course enrollment, waitlists, semester-specific records and removal operations behave inconsistently. Investigate all failing tests and repair the underlying defects without changing tests.",
+    "language": "java",
+    "difficulty": "very hard",
+    "test_count": 10
+  }
+]

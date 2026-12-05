@@ -1,0 +1,66 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local credentials and registration metadata
+.bugfixer/
+chatgpt-host.json
+chatgpt-host.partial
+secrets/
+.secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Investigation output and temporary workspaces
+BugFixerRuns/
+BugFixerBenchmarks/
+runs/
+benchmark_workspace/
+original_backup/
+reproduction_probe/
+benchmark-*/
+run-*/
+BugFixer_Run_Bundle*.zip
+report.json
+trace.jsonl
+agent_inspector.html
+agent_inspector.html.partial
+independent_evaluation.json
+benchmark_candidate.json
+verified_application.json
+proposed_fix.patch
+attempt_*.patch
+*.log
+*.zip
+
+# Build and database artifacts
+*.class
+*.jar
+*.db
+*.sqlite
+*.sqlite3
+derby.log
+target/

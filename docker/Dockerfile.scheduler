@@ -1,0 +1,5 @@
+FROM bugfixer-junit:local
+RUN mkdir -p /opt/derby && curl --fail --silent --show-error --location --retry 3 https://repo.maven.apache.org/maven2/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar -o /opt/derby/derby.jar && curl --fail --silent --show-error --location --retry 3 https://repo.maven.apache.org/maven2/org/apache/derby/derbyshared/10.16.1.1/derbyshared-10.16.1.1.jar -o /opt/derby/derbyshared.jar && chmod 644 /opt/derby/*.jar
+COPY docker/run-scheduler.sh /opt/run-scheduler.sh
+RUN chmod 755 /opt/run-scheduler.sh
+ENTRYPOINT ["/bin/bash", "/opt/run-scheduler.sh"]
